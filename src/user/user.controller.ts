@@ -1,52 +1,49 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
-import { UserService } from './user.service';
-import type {User,GetUserRequest, UserResponse,  RegisterResponse, RegisterRequest } from 'proto/user.pb';
-import { USER_SERVICE_NAME } from 'proto/user.pb';
 import { RpcException } from '@nestjs/microservices';
 import { status } from '@grpc/grpc-js';
-import { User_Entity } from './user.entity';
+import { UserService } from './user.service';
+import { PLAYER_SERVICE_NAME } from 'proto/user.pb';
+import type {
+  CreateProfileRequest, CreateProfileResponse,
+  GetProfileRequest,    GetProfileResponse,
+  UpdateProfileRequest, UpdateProfileResponse,
+  GetLeaderboardRequest,GetLeaderboardResponse,
+  AddScoreRequest,      AddScoreResponse,
+  GetScoresRequest,     GetScoresResponse,
+} from 'proto/user.pb';
 
 @Controller()
 export class UserController {
-  constructor(
-    private readonly userService: UserService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
-  // ========== REGISTER ==========
-  @GrpcMethod(USER_SERVICE_NAME, 'Register')
-  async register(data: RegisterRequest): Promise<RegisterResponse> {
-    const exists = await this.userService.existsByAuthId(data.id);
-    if (exists) return { success: false };
-    const userMoi = new User_Entity();
-
-    userMoi.auth_id = data.id;
-    userMoi.vang = 0;
-    userMoi.sucManh = 2000;
-
-    const user = await this.userService.saveUser(userMoi);
-    return { success: true };
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'CreateProfile')
+  async createProfile(data: CreateProfileRequest): Promise<CreateProfileResponse> {
+    return this.userService.createProfile(data);
   }
 
-  // ========== PROFILE ==========
-  @GrpcMethod(USER_SERVICE_NAME, 'GetProfile')
-  async getProfile(data: GetUserRequest) : Promise<UserResponse> {
-    const user = await this.userService.findByAuthId(data.id);
-    if (!user) throw new RpcException({code: status.UNAUTHENTICATED ,message: 'User không tồn tại'});
-    return  { user: user };
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'GetProfile')
+  async getProfile(data: GetProfileRequest): Promise<GetProfileResponse> {
+    return this.userService.getProfile(data);
   }
 
-  // ========== SAVE GAME ==========
-  @GrpcMethod(USER_SERVICE_NAME, 'SaveGame')
-  async saveGame(data: { user: User }) {
-    const { user } = data;
-    const found = await this.userService.findByAuthId(user.auth_id);
-    if (!found) throw new RpcException({code: status.UNAUTHENTICATED ,message: 'User không tồn tại'});
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'UpdateProfile')
+  async updateProfile(data: UpdateProfileRequest): Promise<UpdateProfileResponse> {
+    return this.userService.updateProfile(data);
+  }
 
-    user.vang = data.user.vang;
-    user.sucManh = data.user.sucManh;
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'AddScore')
+  async addScore(data: AddScoreRequest): Promise<AddScoreResponse> {
+    return this.userService.addScore(data);
+  }
 
-    await this.userService.saveUser(found);
-    return { message: 'Lưu dữ liệu game thành công!' };
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'GetScores')
+  async getScores(data: GetScoresRequest): Promise<GetScoresResponse> {
+    return this.userService.getScores(data);
+  }
+
+  @GrpcMethod(PLAYER_SERVICE_NAME, 'GetLeaderboard')
+  async getLeaderboard(data: GetLeaderboardRequest): Promise<GetLeaderboardResponse> {
+    return this.userService.getLeaderboard(data);
   }
 }

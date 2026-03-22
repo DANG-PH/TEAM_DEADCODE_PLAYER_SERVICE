@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { join } from 'path';
 import { Logger } from '@nestjs/common';
-import { USER_PACKAGE_NAME } from 'proto/user.pb';
+import { PLAYER_PACKAGE_NAME } from 'proto/user.pb';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -13,7 +13,7 @@ async function bootstrap() {
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.GRPC,
     options: {
-      package: USER_PACKAGE_NAME,
+      package: PLAYER_PACKAGE_NAME,
       protoPath: join(process.cwd(), 'proto/user.proto'), 
       url: process.env.USER_URL, 
       loader: {
